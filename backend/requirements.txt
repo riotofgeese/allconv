@@ -1,0 +1,35 @@
+# FastAPI
+fastapi>=0.104.0
+uvicorn[standard]>=0.24.0
+python-multipart>=0.0.6
+
+# MCP Server
+mcp>=1.0.0
+
+# Document conversions
+markdown>=3.5
+python-docx>=1.1.0
+pdfplumber>=0.10.0
+ebooklib>=0.18
+beautifulsoup4>=4.12.0
+html2text>=2024.2.26
+weasyprint>=60.0
+PyMuPDF>=1.23.0
+
+# Image conversions
+Pillow>=10.1.0
+pillow-heif>=0.14.0
+cairosvg>=2.7.1
+
+# Audio conversions (requires ffmpeg installed on system)
+# ffmpeg is called via subprocess, no python wrapper needed
+
+# Data conversions
+pyyaml>=6.0.1
+toml>=0.10.2
+xmltodict>=0.13.0
+pandas>=2.1.0
+
+# Utilities
+python-magic>=0.4.27
+aiofiles>=23.2.1

@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "allconv": {
+      "command": "python",
+      "args": ["/path/to/allconv/backend/mcp_server.py"],
+      "env": {}
+    }
+  }
+}
