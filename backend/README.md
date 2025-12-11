@@ -2,7 +2,23 @@
 
 FastAPI backend and MCP server for the AllConv universal file converter.
 
-## Installation
+## Quick Start with Docker (Recommended)
+
+**One-line install:**
+```bash
+docker run -d -p 8080:8080 --name allconv ghcr.io/crogers2287/allconv:latest
+```
+
+Or build locally:
+```bash
+git clone https://github.com/crogers2287/allconv.git
+cd allconv
+docker-compose up -d
+```
+
+The API will be available at `http://localhost:8080`
+
+## Manual Installation
 
 ```bash
 cd backend

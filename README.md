@@ -1,36 +1,130 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# AllConv - Universal File Converter
 
-## Getting Started
+Privacy-first universal file converter with client-side processing and optional server-side API.
 
-First, run the development server:
+**Live Demo**: [https://crogers2287.github.io/allconv/](https://crogers2287.github.io/allconv/)
 
+## Features
+
+- **Privacy-First**: Client-side conversions in your browser - files never leave your device
+- **Server API**: Optional FastAPI backend for server-side processing
+- **MCP Integration**: Claude can convert files directly via MCP server
+- **28+ Formats**: Documents, images, audio, and data formats
+
+## Supported Formats
+
+| Category | Formats |
+|----------|---------|
+| Documents | EPUB, DOCX, PDF, MD, HTML, TXT, RTF |
+| Images | PNG, JPG, WebP, GIF, BMP, TIFF, SVG, HEIC, ICO |
+| Audio | MP3, WAV, OGG, FLAC, AAC, M4A, WebM |
+| Data | JSON, CSV, YAML, XML, TOML |
+
+## Quick Start
+
+### Option 1: Use the Web App
+Visit [https://crogers2287.github.io/allconv/](https://crogers2287.github.io/allconv/)
+
+### Option 2: Run Backend with Docker
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+docker run -d -p 8080:8080 --name allconv ghcr.io/crogers2287/allconv:latest
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Or build locally:
+```bash
+git clone https://github.com/crogers2287/allconv.git
+cd allconv
+docker-compose up -d
+```
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+API available at `http://localhost:8080`
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+### Option 3: Run Frontend Locally
+```bash
+git clone https://github.com/crogers2287/allconv.git
+cd allconv
+npm install
+npm run dev
+```
 
-## Learn More
+## API Usage
 
-To learn more about Next.js, take a look at the following resources:
+### Convert a file
+```bash
+curl -X POST "http://localhost:8080/convert" \
+  -F "file=@document.pdf" \
+  -F "target_format=txt" \
+  --output document.txt
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+### List supported formats
+```bash
+curl http://localhost:8080/formats
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+### List conversions for a format
+```bash
+curl "http://localhost:8080/conversions?source=pdf"
+```
 
-## Deploy on Vercel
+## MCP Server for Claude
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Add to your Claude Desktop config:
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+**Linux**: `~/.config/Claude/claude_desktop_config.json`
+**macOS**: `~/Library/Application Support/Claude/claude_desktop_config.json`
+
+```json
+{
+  "mcpServers": {
+    "allconv": {
+      "command": "python",
+      "args": ["/path/to/allconv/backend/mcp_server.py"]
+    }
+  }
+}
+```
+
+### MCP Tools
+
+| Tool | Description |
+|------|-------------|
+| `convert_file` | Convert a file (base64 input/output) |
+| `list_formats` | List all supported formats |
+| `list_conversions` | List conversions for a format |
+| `can_convert` | Check if conversion is supported |
+
+## Project Structure
+
+```
+allconv/
+├── src/                    # Next.js frontend
+│   ├── app/               # App router pages
+│   ├── components/        # React components
+│   └── lib/converters/    # Client-side converters
+├── backend/               # Python backend
+│   ├── main.py           # FastAPI server
+│   ├── mcp_server.py     # MCP server for Claude
+│   └── converters/       # Server-side converters
+├── Dockerfile            # Container build
+└── docker-compose.yml    # Easy deployment
+```
+
+## Development
+
+### Frontend
+```bash
+npm install
+npm run dev
+```
+
+### Backend
+```bash
+cd backend
+pip install -r requirements.txt
+uvicorn main:app --reload --port 8080
+```
+
+## License
+
+MIT
