@@ -1,4 +1,4 @@
-import { SupportedFormat } from "@/types/converter";
+import { SupportedFormat, getFileCategory } from "@/types/converter";
 
 import {
   epubToMarkdown,
@@ -94,6 +94,8 @@ import {
   webmToM4a,
 } from "./audio";
 
+import { convertVideo, isVideoFormat, VideoFormat, VideoOutputFormat } from "./video/video-converter";
+
 export type ConverterFunction = (
   file: File,
   onProgress?: (progress: number) => void
@@ -104,6 +106,27 @@ type ConverterMap = {
     [target in SupportedFormat]?: ConverterFunction;
   };
 };
+
+// Create video converter wrapper functions
+function createVideoConverter(sourceFormat: VideoFormat, targetFormat: VideoOutputFormat): ConverterFunction {
+  return (file: File, onProgress?: (progress: number) => void) =>
+    convertVideo(file, sourceFormat, targetFormat, onProgress);
+}
+
+// Video formats and their targets
+const videoFormats: VideoFormat[] = ["mp4", "mkv", "avi", "mov", "wmv", "flv", "webm", "m4v", "3gp", "mpeg", "mpg", "ogv", "ts", "vob"];
+const videoTargets: VideoOutputFormat[] = ["mp4", "mkv", "avi", "mov", "webm", "gif", "mp3", "wav", "ogg", "flac", "aac", "m4a"];
+
+// Build video converters dynamically
+const videoConverters: ConverterMap = {};
+for (const source of videoFormats) {
+  videoConverters[source] = {};
+  for (const target of videoTargets) {
+    if (source !== target) {
+      videoConverters[source]![target as SupportedFormat] = createVideoConverter(source, target);
+    }
+  }
+}
 
 const converters: ConverterMap = {
   // Document converters
@@ -135,6 +158,7 @@ const converters: ConverterMap = {
     html: pdfToHtml,
     md: pdfToMarkdown,
     png: pdfToImages,
+    jpg: pdfToImages,
   },
   txt: {
     pdf: txtToPdf,
@@ -153,42 +177,47 @@ const converters: ConverterMap = {
     webp: (file, onProgress) => imageToFormat(file, "png", "webp", onProgress),
     gif: (file, onProgress) => imageToFormat(file, "png", "gif", onProgress),
     ico: (file, onProgress) => imageToFormat(file, "png", "ico", onProgress),
+    avif: (file, onProgress) => imageToFormat(file, "png", "avif", onProgress),
     pdf: imageToPdf,
-    bmp: (file, onProgress) => imageToFormat(file, "png", "jpg", onProgress),
-    tiff: (file, onProgress) => imageToFormat(file, "png", "jpg", onProgress),
+    bmp: (file, onProgress) => imageToFormat(file, "png", "bmp", onProgress),
+    tiff: (file, onProgress) => imageToFormat(file, "png", "tiff", onProgress),
   },
   jpg: {
     png: (file, onProgress) => imageToFormat(file, "jpg", "png", onProgress),
     webp: (file, onProgress) => imageToFormat(file, "jpg", "webp", onProgress),
     gif: (file, onProgress) => imageToFormat(file, "jpg", "gif", onProgress),
     ico: (file, onProgress) => imageToFormat(file, "jpg", "ico", onProgress),
+    avif: (file, onProgress) => imageToFormat(file, "jpg", "avif", onProgress),
     pdf: imageToPdf,
-    bmp: (file, onProgress) => imageToFormat(file, "jpg", "png", onProgress),
-    tiff: (file, onProgress) => imageToFormat(file, "jpg", "png", onProgress),
+    bmp: (file, onProgress) => imageToFormat(file, "jpg", "bmp", onProgress),
+    tiff: (file, onProgress) => imageToFormat(file, "jpg", "tiff", onProgress),
   },
   jpeg: {
     png: (file, onProgress) => imageToFormat(file, "jpeg", "png", onProgress),
     webp: (file, onProgress) => imageToFormat(file, "jpeg", "webp", onProgress),
     gif: (file, onProgress) => imageToFormat(file, "jpeg", "gif", onProgress),
     ico: (file, onProgress) => imageToFormat(file, "jpeg", "ico", onProgress),
+    avif: (file, onProgress) => imageToFormat(file, "jpeg", "avif", onProgress),
     pdf: imageToPdf,
-    bmp: (file, onProgress) => imageToFormat(file, "jpeg", "png", onProgress),
-    tiff: (file, onProgress) => imageToFormat(file, "jpeg", "png", onProgress),
+    bmp: (file, onProgress) => imageToFormat(file, "jpeg", "bmp", onProgress),
+    tiff: (file, onProgress) => imageToFormat(file, "jpeg", "tiff", onProgress),
   },
   webp: {
     png: (file, onProgress) => imageToFormat(file, "webp", "png", onProgress),
     jpg: (file, onProgress) => imageToFormat(file, "webp", "jpg", onProgress),
     gif: (file, onProgress) => imageToFormat(file, "webp", "gif", onProgress),
     ico: (file, onProgress) => imageToFormat(file, "webp", "ico", onProgress),
+    avif: (file, onProgress) => imageToFormat(file, "webp", "avif", onProgress),
     pdf: imageToPdf,
-    bmp: (file, onProgress) => imageToFormat(file, "webp", "png", onProgress),
-    tiff: (file, onProgress) => imageToFormat(file, "webp", "png", onProgress),
+    bmp: (file, onProgress) => imageToFormat(file, "webp", "bmp", onProgress),
+    tiff: (file, onProgress) => imageToFormat(file, "webp", "tiff", onProgress),
   },
   heic: {
     png: (file, onProgress) => imageToFormat(file, "heic", "png", onProgress),
     jpg: (file, onProgress) => imageToFormat(file, "heic", "jpg", onProgress),
     webp: (file, onProgress) => imageToFormat(file, "heic", "webp", onProgress),
     gif: (file, onProgress) => imageToFormat(file, "heic", "gif", onProgress),
+    avif: (file, onProgress) => imageToFormat(file, "heic", "avif", onProgress),
     pdf: imageToPdf,
   },
   svg: {
@@ -197,6 +226,7 @@ const converters: ConverterMap = {
     webp: (file, onProgress) => imageToFormat(file, "svg", "webp", onProgress),
     gif: (file, onProgress) => imageToFormat(file, "svg", "gif", onProgress),
     ico: (file, onProgress) => imageToFormat(file, "svg", "ico", onProgress),
+    avif: (file, onProgress) => imageToFormat(file, "svg", "avif", onProgress),
     pdf: imageToPdf,
   },
   bmp: {
@@ -205,8 +235,9 @@ const converters: ConverterMap = {
     webp: (file, onProgress) => imageToFormat(file, "bmp", "webp", onProgress),
     gif: (file, onProgress) => imageToFormat(file, "bmp", "gif", onProgress),
     ico: (file, onProgress) => imageToFormat(file, "bmp", "ico", onProgress),
+    avif: (file, onProgress) => imageToFormat(file, "bmp", "avif", onProgress),
     pdf: imageToPdf,
-    tiff: (file, onProgress) => imageToFormat(file, "bmp", "png", onProgress),
+    tiff: (file, onProgress) => imageToFormat(file, "bmp", "tiff", onProgress),
   },
   tiff: {
     png: (file, onProgress) => imageToFormat(file, "tiff", "png", onProgress),
@@ -214,14 +245,24 @@ const converters: ConverterMap = {
     webp: (file, onProgress) => imageToFormat(file, "tiff", "webp", onProgress),
     gif: (file, onProgress) => imageToFormat(file, "tiff", "gif", onProgress),
     ico: (file, onProgress) => imageToFormat(file, "tiff", "ico", onProgress),
+    avif: (file, onProgress) => imageToFormat(file, "tiff", "avif", onProgress),
     pdf: imageToPdf,
-    bmp: (file, onProgress) => imageToFormat(file, "tiff", "png", onProgress),
+    bmp: (file, onProgress) => imageToFormat(file, "tiff", "bmp", onProgress),
+  },
+  avif: {
+    png: (file, onProgress) => imageToFormat(file, "avif", "png", onProgress),
+    jpg: (file, onProgress) => imageToFormat(file, "avif", "jpg", onProgress),
+    webp: (file, onProgress) => imageToFormat(file, "avif", "webp", onProgress),
+    gif: (file, onProgress) => imageToFormat(file, "avif", "gif", onProgress),
+    bmp: (file, onProgress) => imageToFormat(file, "avif", "bmp", onProgress),
+    tiff: (file, onProgress) => imageToFormat(file, "avif", "tiff", onProgress),
   },
   gif: {
     png: (file, onProgress) => imageToFormat(file, "gif", "png", onProgress),
     jpg: (file, onProgress) => imageToFormat(file, "gif", "jpg", onProgress),
     webp: (file, onProgress) => imageToFormat(file, "gif", "webp", onProgress),
     ico: (file, onProgress) => imageToFormat(file, "gif", "ico", onProgress),
+    avif: (file, onProgress) => imageToFormat(file, "gif", "avif", onProgress),
     pdf: imageToPdf,
   },
   ico: {
@@ -229,6 +270,7 @@ const converters: ConverterMap = {
     jpg: (file, onProgress) => imageToFormat(file, "ico", "jpg", onProgress),
     webp: (file, onProgress) => imageToFormat(file, "ico", "webp", onProgress),
     gif: (file, onProgress) => imageToFormat(file, "ico", "gif", onProgress),
+    bmp: (file, onProgress) => imageToFormat(file, "ico", "bmp", onProgress),
   },
 
   // Data converters
@@ -322,6 +364,9 @@ const converters: ConverterMap = {
     aac: webmToAac,
     m4a: webmToM4a,
   },
+
+  // Video converters - dynamically added
+  ...videoConverters,
 };
 
 export function getConverter(
@@ -345,3 +390,6 @@ export async function convert(
 
   return converter(file, onProgress);
 }
+
+// Export video utilities
+export { isVideoFormat, convertVideo };

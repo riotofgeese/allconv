@@ -11,6 +11,7 @@ from converters import (
     convert_document,
     convert_image,
     convert_audio,
+    convert_video,
     convert_data,
     detect_format,
     get_supported_conversions,
@@ -19,15 +20,17 @@ from converters.utils import (
     DOCUMENT_FORMATS,
     IMAGE_FORMATS,
     AUDIO_FORMATS,
+    VIDEO_FORMATS,
     DATA_FORMATS,
+    ARCHIVE_FORMATS,
     can_convert,
     get_category,
 )
 
 app = FastAPI(
     title="AllConv API",
-    description="Privacy-first universal file converter. Convert documents, images, audio, and data files.",
-    version="1.0.0",
+    description="Privacy-first universal file converter. Convert documents, images, audio, video, and data files.",
+    version="2.0.0",
     docs_url="/docs",
     redoc_url="/redoc",
 )
@@ -47,13 +50,18 @@ async def root():
     """API root endpoint."""
     return {
         "name": "AllConv API",
-        "version": "1.0.0",
-        "description": "Universal file converter API",
+        "version": "2.0.0",
+        "description": "Universal file converter API - 60+ formats supported",
         "endpoints": {
             "convert": "POST /convert - Convert a file",
             "formats": "GET /formats - List supported formats",
             "conversions": "GET /conversions - List supported conversions",
         },
+        "features": [
+            "Video to audio extraction (MP4 -> MP3)",
+            "Video to GIF conversion",
+            "All major document, image, audio, video, and data formats",
+        ],
     }
 
 
@@ -70,7 +78,9 @@ async def list_formats():
         "documents": sorted(DOCUMENT_FORMATS),
         "images": sorted(IMAGE_FORMATS),
         "audio": sorted(AUDIO_FORMATS),
+        "video": sorted(VIDEO_FORMATS),
         "data": sorted(DATA_FORMATS),
+        "archives": sorted(ARCHIVE_FORMATS),
     }
 
 
@@ -92,10 +102,17 @@ async def convert_file(
     Convert a file to the specified target format.
 
     - **file**: The file to convert
-    - **target_format**: Target format (e.g., 'pdf', 'png', 'mp3')
+    - **target_format**: Target format (e.g., 'pdf', 'png', 'mp3', 'mp4')
     - **source_format**: Source format (auto-detected if not provided)
     - **quality**: Quality for image conversions (1-100)
-    - **bitrate**: Bitrate for audio conversions (e.g., '192k')
+    - **bitrate**: Bitrate for audio/video conversions (e.g., '192k')
+
+    Supports:
+    - Documents: EPUB, DOCX, DOC, ODT, PDF, HTML, TXT, RTF, MD
+    - Images: PNG, JPG, WebP, GIF, BMP, TIFF, SVG, HEIC, AVIF, ICO
+    - Audio: MP3, WAV, OGG, FLAC, AAC, M4A, WMA, OPUS, AIFF
+    - Video: MP4, MKV, AVI, MOV, WMV, FLV, WebM (+ audio extraction)
+    - Data: JSON, CSV, YAML, XML, TOML, XLSX, TSV
     """
     # Read file content
     content = await file.read()
@@ -135,6 +152,10 @@ async def convert_file(
             result_bytes, output_name = convert_audio(
                 content, src_fmt, target_format, file.filename or "audio", bitrate=bitrate
             )
+        elif category == "video":
+            result_bytes, output_name = convert_video(
+                content, src_fmt, target_format, file.filename or "video", bitrate=bitrate
+            )
         elif category == "data":
             result_bytes, output_name = convert_data(
                 content, src_fmt, target_format, file.filename or "data"
@@ -167,13 +188,19 @@ async def convert_file(
 def _get_content_type(fmt: str) -> str:
     """Get MIME content type for format."""
     content_types = {
+        # Documents
         "pdf": "application/pdf",
         "docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+        "doc": "application/msword",
+        "odt": "application/vnd.oasis.opendocument.text",
         "html": "text/html",
         "txt": "text/plain",
         "md": "text/markdown",
         "rtf": "application/rtf",
         "epub": "application/epub+zip",
+        "tex": "application/x-tex",
+        "latex": "application/x-latex",
+        # Images
         "png": "image/png",
         "jpg": "image/jpeg",
         "jpeg": "image/jpeg",
@@ -183,19 +210,52 @@ def _get_content_type(fmt: str) -> str:
         "bmp": "image/bmp",
         "tiff": "image/tiff",
         "ico": "image/x-icon",
+        "avif": "image/avif",
+        "jxl": "image/jxl",
+        "heic": "image/heic",
+        # Audio
         "mp3": "audio/mpeg",
         "wav": "audio/wav",
         "ogg": "audio/ogg",
         "flac": "audio/flac",
         "aac": "audio/aac",
         "m4a": "audio/mp4",
-        "webm": "audio/webm",
+        "wma": "audio/x-ms-wma",
+        "opus": "audio/opus",
+        "aiff": "audio/aiff",
+        "ac3": "audio/ac3",
+        # Video
+        "mp4": "video/mp4",
+        "mkv": "video/x-matroska",
+        "avi": "video/x-msvideo",
+        "mov": "video/quicktime",
+        "wmv": "video/x-ms-wmv",
+        "flv": "video/x-flv",
+        "webm": "video/webm",
+        "m4v": "video/x-m4v",
+        "3gp": "video/3gpp",
+        "mpeg": "video/mpeg",
+        "mpg": "video/mpeg",
+        "ogv": "video/ogg",
+        "ts": "video/mp2t",
+        # Data
         "json": "application/json",
         "csv": "text/csv",
         "yaml": "text/yaml",
         "yml": "text/yaml",
         "xml": "application/xml",
         "toml": "application/toml",
+        "xlsx": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        "xls": "application/vnd.ms-excel",
+        "tsv": "text/tab-separated-values",
+        # Archives
+        "zip": "application/zip",
+        "tar": "application/x-tar",
+        "gz": "application/gzip",
+        "7z": "application/x-7z-compressed",
+        "rar": "application/vnd.rar",
+        "bz2": "application/x-bzip2",
+        "xz": "application/x-xz",
     }
     return content_types.get(fmt, "application/octet-stream")
 

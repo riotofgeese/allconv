@@ -10,44 +10,6 @@ interface DropzoneProps {
   disabled?: boolean;
 }
 
-const ACCEPTED_EXTENSIONS = [
-  // Documents
-  ".epub",
-  ".docx",
-  ".md",
-  ".pdf",
-  ".html",
-  ".txt",
-  ".rtf",
-  // Images
-  ".png",
-  ".jpg",
-  ".jpeg",
-  ".webp",
-  ".heic",
-  ".heif",
-  ".svg",
-  ".bmp",
-  ".tiff",
-  ".gif",
-  ".ico",
-  // Data
-  ".json",
-  ".csv",
-  ".yaml",
-  ".yml",
-  ".xml",
-  ".toml",
-  // Audio
-  ".mp3",
-  ".wav",
-  ".ogg",
-  ".flac",
-  ".aac",
-  ".m4a",
-  ".webm",
-];
-
 export function Dropzone({ onFilesAdded, disabled }: DropzoneProps) {
   const onDrop = useCallback(
     (acceptedFiles: File[]) => {
@@ -66,6 +28,8 @@ export function Dropzone({ onFilesAdded, disabled }: DropzoneProps) {
       // Documents
       "application/epub+zip": [".epub"],
       "application/vnd.openxmlformats-officedocument.wordprocessingml.document": [".docx"],
+      "application/msword": [".doc"],
+      "application/vnd.oasis.opendocument.text": [".odt"],
       "text/markdown": [".md"],
       "text/x-markdown": [".md"],
       "application/pdf": [".pdf"],
@@ -73,6 +37,8 @@ export function Dropzone({ onFilesAdded, disabled }: DropzoneProps) {
       "text/plain": [".txt"],
       "application/rtf": [".rtf"],
       "text/rtf": [".rtf"],
+      "application/x-tex": [".tex"],
+      "application/x-latex": [".latex"],
       // Images
       "image/png": [".png"],
       "image/jpeg": [".jpg", ".jpeg"],
@@ -82,9 +48,12 @@ export function Dropzone({ onFilesAdded, disabled }: DropzoneProps) {
       "image/svg+xml": [".svg"],
       "image/bmp": [".bmp"],
       "image/tiff": [".tiff", ".tif"],
+      "image/avif": [".avif"],
       "image/gif": [".gif"],
       "image/x-icon": [".ico"],
       "image/vnd.microsoft.icon": [".ico"],
+      "image/jxl": [".jxl"],
+      "image/vnd.adobe.photoshop": [".psd"],
       // Data
       "application/json": [".json"],
       "text/csv": [".csv"],
@@ -94,6 +63,11 @@ export function Dropzone({ onFilesAdded, disabled }: DropzoneProps) {
       "application/xml": [".xml"],
       "application/toml": [".toml"],
       "text/toml": [".toml"],
+      "text/x-ini": [".ini"],
+      "application/x-ndjson": [".ndjson"],
+      "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": [".xlsx"],
+      "application/vnd.ms-excel": [".xls"],
+      "text/tab-separated-values": [".tsv"],
       // Audio
       "audio/mpeg": [".mp3"],
       "audio/mp3": [".mp3"],
@@ -105,7 +79,33 @@ export function Dropzone({ onFilesAdded, disabled }: DropzoneProps) {
       "audio/aac": [".aac"],
       "audio/mp4": [".m4a"],
       "audio/x-m4a": [".m4a"],
-      "audio/webm": [".webm"],
+      "audio/x-ms-wma": [".wma"],
+      "audio/opus": [".opus"],
+      "audio/aiff": [".aiff"],
+      "audio/x-aiff": [".aiff"],
+      // Video
+      "video/mp4": [".mp4"],
+      "video/x-matroska": [".mkv"],
+      "video/x-msvideo": [".avi"],
+      "video/quicktime": [".mov"],
+      "video/x-ms-wmv": [".wmv"],
+      "video/x-flv": [".flv"],
+      "video/webm": [".webm"],
+      "video/x-m4v": [".m4v"],
+      "video/3gpp": [".3gp"],
+      "video/mpeg": [".mpeg", ".mpg"],
+      "video/ogg": [".ogv"],
+      "video/mp2t": [".ts"],
+      // Archives
+      "application/zip": [".zip"],
+      "application/x-tar": [".tar"],
+      "application/gzip": [".gz"],
+      "application/x-gzip": [".gz"],
+      "application/x-7z-compressed": [".7z"],
+      "application/vnd.rar": [".rar"],
+      "application/x-rar-compressed": [".rar"],
+      "application/x-bzip2": [".bz2"],
+      "application/x-xz": [".xz"],
     },
   });
 
@@ -148,21 +148,23 @@ export function Dropzone({ onFilesAdded, disabled }: DropzoneProps) {
               : "Drop files here or click to browse"}
           </p>
           <p className="text-sm text-muted-foreground max-w-md">
-            Supports Documents (EPUB, DOCX, PDF, RTF), Images (PNG, JPG, WebP, GIF, SVG),
-            Audio (MP3, WAV, FLAC, OGG), and Data files (JSON, CSV, YAML, XML, TOML)
+            Supports 60+ formats: Documents, Images, Audio, Video, Data files, and Archives.
+            Extract audio from video, convert between any supported format.
           </p>
         </div>
 
         <div className="flex flex-wrap justify-center gap-2 mt-2">
-          {["Documents", "Images", "Audio", "Data"].map((category) => (
+          {["Documents", "Images", "Video", "Audio", "Data", "Archives"].map((category) => (
             <span
               key={category}
               className={cn(
                 "px-3 py-1 text-xs font-medium rounded-full",
                 category === "Documents" && "bg-blue-500/10 text-blue-600 dark:text-blue-400",
                 category === "Images" && "bg-green-500/10 text-green-600 dark:text-green-400",
+                category === "Video" && "bg-red-500/10 text-red-600 dark:text-red-400",
                 category === "Audio" && "bg-orange-500/10 text-orange-600 dark:text-orange-400",
-                category === "Data" && "bg-purple-500/10 text-purple-600 dark:text-purple-400"
+                category === "Data" && "bg-purple-500/10 text-purple-600 dark:text-purple-400",
+                category === "Archives" && "bg-yellow-500/10 text-yellow-600 dark:text-yellow-400"
               )}
             >
               {category}

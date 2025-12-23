@@ -1,4 +1,4 @@
-type ImageOutputFormat = "png" | "jpg" | "jpeg" | "webp" | "gif" | "ico";
+export type ImageOutputFormat = "png" | "jpg" | "jpeg" | "webp" | "gif" | "ico" | "bmp" | "tiff" | "avif";
 
 async function loadImage(file: File): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
